@@ -36,7 +36,17 @@ export function renderSpoilerControls(guide, state) {
 export function renderHeroStatus(guide, state, storedBooksMap, onOpenBook) {
   const box = document.getElementById('heroStatusBox');
   const primaryBtn = document.getElementById('heroPrimaryAction');
+  const heroImportBtn = document.getElementById('heroImportBtn');
   const loadedCount = storedBooksMap.size;
+  const allLoaded = loadedCount >= guide.books.length;
+
+  if (heroImportBtn) {
+    heroImportBtn.hidden = allLoaded;
+    if (!allLoaded) {
+      heroImportBtn.textContent =
+        loadedCount > 0 ? `Добавить книги (${loadedCount}/${guide.books.length})` : 'Загрузить книги FB2';
+    }
+  }
 
   // Find most recently read book that is currently loaded
   let recentBookId = null;
@@ -75,8 +85,12 @@ export function renderHeroStatus(guide, state, storedBooksMap, onOpenBook) {
     primaryBtn.onclick = null;
 
     box.innerHTML = `
-      <h2 class="hero-status-title">Библиотека готова</h2>
-      <p class="hero-status-text">Загружено томов: ${loadedCount} из ${guide.books.length}. Начните с короткого введения или откройте первую книгу саги.</p>
+      <h2 class="hero-status-title">${allLoaded ? 'Все книги на месте' : 'Библиотека готова'}</h2>
+      <p class="hero-status-text">${
+        allLoaded
+          ? `Все ${guide.books.length} томов сохранены на устройстве и открываются без интернета. Начните с короткого введения или сразу откройте первую книгу.`
+          : `Загружено томов: ${loadedCount} из ${guide.books.length}. Начните с короткого введения или откройте первую книгу саги.`
+      }</p>
       <button type="button" class="btn btn-primary" id="heroStartFirstBtn">Открыть «${esc(firstLoaded?.title || 'книгу')}»</button>
     `;
     if (firstLoaded) {
@@ -122,11 +136,19 @@ export function renderIntro(guide, activeIntroId, onSelectIntro) {
 
 export function renderBooks(guide, state, storedBooksMap, { onOpenBook, onOpenMaps, onOpenImport }) {
   const statsEl = document.getElementById('booksStats');
+  const booksImportBtn = document.getElementById('booksImportBtn');
   const container = document.getElementById('booksContainer');
   const loadedCount = storedBooksMap.size;
+  const allLoaded = loadedCount >= guide.books.length;
   const doneCount = state.completedBooks.length;
 
-  statsEl.innerHTML = `В библиотеке устройства: <strong>${loadedCount} из ${guide.books.length}</strong> · Прочитано: <strong>${doneCount}</strong>`;
+  if (booksImportBtn) {
+    booksImportBtn.hidden = allLoaded;
+  }
+
+  statsEl.innerHTML = allLoaded
+    ? `Все <strong>${guide.books.length} книг</strong> готовы к чтению · Прочитано: <strong>${doneCount}</strong>`
+    : `Загружено книг: <strong>${loadedCount} из ${guide.books.length}</strong> · Прочитано: <strong>${doneCount}</strong>`;
 
   const groups = [
     { key: 'main', label: 'Основная сага — семь книг по порядку' },

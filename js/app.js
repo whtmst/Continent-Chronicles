@@ -215,12 +215,18 @@ async function handleImportFiles(fileList) {
 
 function handleExportProgress() {
   const json = serializeProgressPayload(state);
-  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const dateStr = new Date().toISOString().slice(0, 10);
+  const filename = `continent-progress-${dateStr}.json`;
+  if (window.AndroidBridge && typeof window.AndroidBridge.saveJsonFile === 'function') {
+    window.AndroidBridge.saveJsonFile(filename, json);
+    notify('Выберите, куда отправить или сохранить файл прогресса.');
+    return;
+  }
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `continent-progress-${dateStr}.json`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -348,12 +354,24 @@ function bindEvents() {
     renderMapFrame();
   });
 
-  // Escape key closes topmost overlay
+  // Close topmost overlay (Escape on PC & hardware/gesture Back on Android APK)
+  function closeTopOverlay() {
+    const noteSheet = document.getElementById('readerNoteSheet');
+    const tocSheet = document.getElementById('readerTocSheet');
+    const settingsSheet = document.getElementById('readerSettingsSheet');
+    if (noteSheet && !noteSheet.hidden) { noteSheet.hidden = true; return true; }
+    if (tocSheet && !tocSheet.hidden) { tocSheet.hidden = true; return true; }
+    if (settingsSheet && !settingsSheet.hidden) { settingsSheet.hidden = true; return true; }
+    if (!document.getElementById('mapModal').hidden) { closeMapModal(); return true; }
+    if (!document.getElementById('libraryModal').hidden) { closeLibraryModal(); return true; }
+    if (reader.isOpen()) { reader.closeReader(); return true; }
+    return false;
+  }
+
+  window.handleAndroidBack = () => closeTopOverlay();
+
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if (!document.getElementById('mapModal').hidden) closeMapModal();
-    else if (!document.getElementById('libraryModal').hidden) closeLibraryModal();
-    else if (reader.isOpen()) reader.closeReader();
+    if (e.key === 'Escape') closeTopOverlay();
   });
 }
 
@@ -365,7 +383,8 @@ async function init() {
   setupNavigationHighlight();
   renderAll();
 
-  if ('serviceWorker' in navigator) {
+  const isBundledApk = location.hostname === 'appassets.androidplatform.net';
+  if ('serviceWorker' in navigator && !isBundledApk) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 

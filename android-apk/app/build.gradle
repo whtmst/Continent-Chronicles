@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.continentchronicles.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.continentchronicles.app'
+        minSdk 26
+        targetSdk 35
+        versionCode (project.hasProperty('appVersionCode') ? project.property('appVersionCode').toInteger() : 1)
+        versionName (project.hasProperty('appVersionName') ? project.property('appVersionName').toString() : '1.0.0')
+    }
+
+    signingConfigs {
+        sideload {
+            storeFile file('debug-sideload.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.sideload
+        }
+        debug {
+            signingConfig signingConfigs.sideload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
