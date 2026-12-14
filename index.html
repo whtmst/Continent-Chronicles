@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#11100E">
+  <meta name="description" content="Хроники Континента — путеводитель по миру Ведьмака без спойлеров и тихая E-Ink читалка для личной библиотеки FB2.">
+  <title>Хроники Континента — Путеводитель и читалка</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/guide.css">
+  <link rel="stylesheet" href="./css/reader.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M12 2L4.5 6.5V13c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6.5L12 2z"/>
+          <path d="M8.5 10.5L12 14l3.5-3.5M12 7v7"/>
+        </svg>
+        <span>Хроники Континента</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Разделы путеводителя">
+        <a class="nav-link" href="#intro">О мире</a>
+        <a class="nav-link" href="#books">Книги</a>
+        <a class="nav-link" href="#characters">Герои</a>
+        <a class="nav-link" href="#bestiary">Бестиарий</a>
+        <a class="nav-link" href="#realms">Карты</a>
+        <a class="nav-link" href="#glossary">Словарь</a>
+      </nav>
+
+      <button type="button" class="btn btn-primary" id="openLibraryBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Библиотека</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" aria-label="Добро пожаловать на Континент">
+      <div class="hero-media">
+        <img src="./assets/art/hero-continent.webp" alt="Ведьмак на горном перевале перед туманной крепостью Каэр Морхен" width="1600" height="900">
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title">Хроники Континента</h1>
+            <p class="hero-lead">Спокойный путеводитель по книгам о Ведьмаке без спойлеров и встроенная читалка в режиме электронных чернил для вашей библиотеки.</p>
+            <div class="hero-actions">
+              <a href="#intro" class="btn btn-primary" id="heroPrimaryAction">Начать знакомство</a>
+              <button type="button" class="btn btn-secondary" id="heroImportBtn">Загрузить книги FB2</button>
+            </div>
+          </div>
+
+          <aside class="hero-status-box" id="heroStatusBox" aria-live="polite">
+            <h2 class="hero-status-title">Ваша полка</h2>
+            <p class="hero-status-text">Подключите файлы FB2 или один ZIP-архив с книгами — они сохранятся прямо на этом устройстве и будут работать без интернета.</p>
+            <a href="#books" class="btn btn-secondary">К порядку чтения</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Spoiler Shield Bar -->
+    <section class="spoiler-band" aria-label="Защита от спойлеров">
+      <div class="container spoiler-layout">
+        <div>
+          <h2 class="spoiler-heading">Защита от спойлеров</h2>
+          <p class="spoiler-desc" id="spoilerSummaryText">Сейчас показаны только вводные сведения — сюжетные тайны книг скрыты.</p>
+        </div>
+        <div class="spoiler-controls">
+          <button type="button" class="spoiler-step-btn" id="spoilerPrevBtn" aria-label="Предыдущая книга">−</button>
+          <label for="spoilerSelect" class="sr-only">Какую книгу вы сейчас читаете</label>
+          <select id="spoilerSelect" class="spoiler-select"></select>
+          <button type="button" class="spoiler-step-btn" id="spoilerNextBtn" aria-label="Следующая книга">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Newcomer Introduction -->
+    <section id="intro" class="guide-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Знакомство с миром</h2>
+          <p class="section-lead">Четыре короткие заметки для первого входа во вселенную Анджея Сапковского. Никаких спойлеров и лишних терминов.</p>
+        </div>
+
+        <div class="intro-split">
+          <figure class="intro-figure">
+            <img src="./assets/art/medallion-chronicle.webp" alt="Волчий медальон на старинной кожаной хронике при свече" width="960" height="960" loading="lazy">
+            <figcaption class="intro-caption">Медальон Школы Волка дрожит рядом с магией и чудовищами — главный знак Геральта из Ривии.</figcaption>
+          </figure>
+
+          <div>
+            <div class="intro-tabs" id="introTabs" role="tablist" aria-label="Темы введения"></div>
+            <article class="intro-panel" id="introPanel" role="tabpanel"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Reading Path & Local Book Library -->
+    <section id="books" class="guide-section guide-section--alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Путь чтения и книги</h2>
+          <p class="section-lead">Все тома расставлены в верном порядке: сначала два сборника рассказов, затем пять романов саги, а приквелы — после финала.</p>
+        </div>
+
+        <div class="books-toolbar">
+          <div class="books-stats" id="booksStats">Загружено книг: <strong>0 из 12</strong></div>
+          <div class="modal-btn-row">
+            <button type="button" class="btn btn-primary" id="booksImportBtn">Загрузить FB2 / ZIP</button>
+            <button type="button" class="btn btn-secondary" id="booksTransferBtn">Перенести прогресс</button>
+          </div>
+        </div>
+
+        <div id="booksContainer"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Characters -->
+    <section id="characters" class="guide-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Герои Континента</h2>
+          <p class="section-lead">Главные лица саги и их отношения. Биографии постепенно дополняются по мере того, как вы переходите к следующей книге.</p>
+        </div>
+
+        <div class="editorial-banner">
+          <img src="./assets/art/art-characters.webp" alt="Два ведьмачьих меча, лютня, обсидиановая звезда и перо ворона на дубовом столе" width="1280" height="720" loading="lazy">
+        </div>
+
+        <div class="spoiler-notice" id="charactersNotice"></div>
+        <div class="character-list" id="charactersContainer"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Bestiary -->
+    <section id="bestiary" class="guide-section guide-section--alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Бестиарий</h2>
+          <p class="section-lead">Существа славянской и древней мифологии, с которыми Геральт сталкивается на Большаке — от проклятых стрыг до высших вампиров.</p>
+        </div>
+
+        <div class="editorial-banner">
+          <img src="./assets/art/art-bestiary.webp" alt="Древний туманный лес с духом Лешего и чёрными воронами" width="1280" height="720" loading="lazy">
+        </div>
+
+        <div class="companion-callout" id="bestiaryCompanionBox"></div>
+        <div class="filter-row" id="bestiaryFilters" role="group" aria-label="Категории существ"></div>
+        <div class="bestiary-ledger" id="bestiaryContainer"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Realms & Interactive Maps -->
+    <section id="realms" class="guide-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Карты и королевства</h2>
+          <p class="section-lead">От заснеженных вершин Каэр Морхена и шумного Новиграда до солнечного Туссента. Поможет не запутаться в географии походов.</p>
+        </div>
+
+        <div class="editorial-banner">
+          <img src="./assets/art/art-map-realms.webp" alt="Старинная карта королевств Континента на столе картографа с фонарём и компасом" width="1280" height="720" loading="lazy">
+        </div>
+
+        <div class="companion-callout" id="mapsCompanionBox"></div>
+        <div class="realms-list" id="realmsContainer"></div>
+      </div>
+    </section>
+
+    <!-- Section 6: Glossary -->
+    <section id="glossary" class="guide-section guide-section--alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Словарь мира</h2>
+          <p class="section-lead">Понятные объяснения ведьмачьих Знаков, эликсиров, Права Неожиданности и старинных слов, которые встречаются в тексте.</p>
+        </div>
+
+        <div class="editorial-banner">
+          <img src="./assets/art/art-glossary-alchemy.webp" alt="Алхимические склянки с эликсирами, пучки чистотела и свиток с сургучной печатью" width="1280" height="720" loading="lazy">
+        </div>
+
+        <div class="filter-row" id="glossaryFilters" role="group" aria-label="Темы словаря"></div>
+        <div class="glossary-list" id="glossaryContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-wordmark">Хроники Континента</p>
+      <p class="footer-note">Личный оффлайн-путеводитель и E-Ink читалка по миру Анджея Сапковского. Все загруженные файлы книг хранятся только в памяти вашего устройства.</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Fixed Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Нижняя навигация">
+    <div class="mobile-nav-grid">
+      <a class="mobile-nav-btn is-active" href="#intro" data-nav-target="intro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2L4.5 6.5V13c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6.5L12 2z"/></svg>
+        <span>Мир</span>
+      </a>
+      <a class="mobile-nav-btn" href="#books" data-nav-target="books">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Книги</span>
+      </a>
+      <a class="mobile-nav-btn" href="#characters" data-nav-target="characters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span>Герои</span>
+      </a>
+      <a class="mobile-nav-btn" href="#bestiary" data-nav-target="bestiary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9 12h6"/></svg>
+        <span>Справка</span>
+      </a>
+      <button type="button" class="mobile-nav-btn" id="mobileLibraryBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Файлы</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Library & Progress Transfer Modal -->
+  <div class="modal-backdrop" id="libraryModal" hidden role="dialog" aria-modal="true" aria-labelledby="libraryModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="libraryModalTitle">Библиотека и перенос прогресса</h2>
+        <button type="button" class="modal-close" id="closeLibraryModal" aria-label="Закрыть окно">×</button>
+      </div>
+
+      <div class="modal-block">
+        <h3>Загрузить книги на это устройство</h3>
+        <p>Выберите все 12 файлов FB2 сразу или один общий ZIP-архив. Программа сама узнает каждую книгу, поставит «Сезон гроз» на восьмое место и сохранит тексты локально для чтения без интернета.</p>
+        <div class="modal-btn-row">
+          <label class="btn btn-primary">
+            <span>Выбрать FB2 или ZIP</span>
+            <input type="file" id="bookFileInput" accept=".fb2,.zip" multiple hidden>
+          </label>
+          <button type="button" class="btn btn-secondary" id="clearBooksBtn">Очистить книги</button>
+        </div>
+        <div class="import-log" id="importLog" hidden></div>
+        <ul class="library-check-list" id="libraryChecklist"></ul>
+      </div>
+
+      <div class="modal-block">
+        <h3>Перенести прогресс между компьютером и телефоном</h3>
+        <p>Нажмите «Сохранить прогресс», перешлите небольшой JSON-файл себе в Telegram или WhatsApp, а на другом устройстве нажмите «Загрузить прогресс». Перенесутся текущая страница, закладки, шрифт, тема и уровень спойлеров.</p>
+        <div class="modal-btn-row">
+          <button type="button" class="btn btn-primary" id="exportProgressBtn">Сохранить прогресс (.json)</button>
+          <label class="btn btn-secondary">
+            <span>Загрузить прогресс (.json)</span>
+            <input type="file" id="importProgressInput" accept=".json,application/json" hidden>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Map Viewer Modal -->
+  <div class="modal-backdrop" id="mapModal" hidden role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+    <div class="modal-panel map-modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="mapModalTitle">Карты мира Ведьмака</h2>
+        <button type="button" class="modal-close" id="closeMapModal" aria-label="Закрыть карты">×</button>
+      </div>
+      <div class="map-toolbar">
+        <div class="modal-btn-row">
+          <button type="button" class="btn btn-secondary" id="mapPrevBtn">Предыдущая</button>
+          <button type="button" class="btn btn-secondary" id="mapNextBtn">Следующая</button>
+        </div>
+        <div id="mapCounterText">Карта 1 из 1</div>
+        <div class="modal-btn-row">
+          <button type="button" class="btn btn-secondary" id="mapZoomOutBtn">Уменьшить</button>
+          <button type="button" class="btn btn-secondary" id="mapZoomResetBtn">100%</button>
+          <button type="button" class="btn btn-primary" id="mapZoomInBtn">Увеличить</button>
+        </div>
+      </div>
+      <div class="map-stage" id="mapStage"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen E-Ink Book Reader -->
+  <div class="reader-overlay" id="readerOverlay" data-theme="eink" data-font="literata" hidden role="region" aria-label="Читалка">
+    <div class="reader-bar">
+      <div class="reader-bar-group">
+        <button type="button" class="reader-btn" id="readerCloseBtn" aria-label="Вернуться в путеводитель">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span class="reader-btn-label">Путеводитель</span>
+        </button>
+        <button type="button" class="reader-btn" id="readerTocBtn" aria-label="Оглавление">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+          <span class="reader-btn-label">Главы</span>
+        </button>
+      </div>
+
+      <div class="reader-book-label">
+        <p class="reader-book-name" id="readerBookTitle">Книга</p>
+        <p class="reader-chapter-sub" id="readerChapterTitle">Глава 1</p>
+      </div>
+
+      <div class="reader-bar-group">
+        <button type="button" class="reader-btn" id="readerBookmarkBtn" aria-label="Поставить закладку">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span class="reader-btn-label">Закладка</span>
+        </button>
+        <button type="button" class="reader-btn" id="readerSettingsBtn" aria-label="Шрифт и фон">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h16M7 16L12 4l5 12M9 12h6"/></svg>
+          <span class="reader-btn-label">Вид</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="reader-scroll" id="readerScroll">
+      <article class="reader-page" id="readerPage">
+        <h1 class="reader-chapter-heading" id="readerChapterHeading"></h1>
+        <div class="reader-content" id="readerContent"></div>
+        <nav class="reader-chapter-nav" aria-label="Переход между главами">
+          <button type="button" class="reader-btn" id="prevChapterBtn">Предыдущая глава</button>
+          <button type="button" class="reader-btn" id="nextChapterBtn">Следующая глава</button>
+        </nav>
+      </article>
+    </div>
+
+    <div class="reader-footer-strip">
+      <span id="readerProgressLabel">Глава 1 из 1</span>
+      <span id="readerPercentLabel">0%</span>
+    </div>
+
+    <!-- Reader Appearance Sheet -->
+    <div class="reader-sheet-backdrop" id="readerSettingsSheet" hidden>
+      <div class="reader-sheet" role="dialog" aria-modal="true" aria-label="Настройки чтения">
+        <div class="sheet-header">
+          <h2 class="sheet-title">Настройки чтения</h2>
+          <button type="button" class="reader-btn" id="closeSettingsSheet">Готово</button>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Фон и бумага</span>
+          <div class="theme-grid">
+            <button type="button" class="theme-chip" data-theme-opt="eink">E-Ink</button>
+            <button type="button" class="theme-chip" data-theme-opt="light">Светлая</button>
+            <button type="button" class="theme-chip" data-theme-opt="sepia">Сепия</button>
+            <button type="button" class="theme-chip" data-theme-opt="night">Ночь</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Шрифт книги (5 вариантов)</span>
+          <div class="font-grid">
+            <button type="button" class="font-chip" data-font-opt="literata">Literata (книжный)</button>
+            <button type="button" class="font-chip" data-font-opt="pt-serif">PT Serif (классика)</button>
+            <button type="button" class="font-chip" data-font-opt="merriweather">Merriweather (плотный)</button>
+            <button type="button" class="font-chip" data-font-opt="lora">Lora (мягкий)</button>
+            <button type="button" class="font-chip" data-font-opt="pt-sans">PT Sans (без засечек)</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Размер шрифта</span>
+          <div class="size-stepper">
+            <button type="button" id="fontSmallerBtn">А−</button>
+            <span class="size-readout" id="fontSizeReadout">20 px</span>
+            <button type="button" id="fontLargerBtn">А+</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Расстояние между строками</span>
+          <div class="line-height-row">
+            <button type="button" class="line-height-btn" data-lh-opt="1.45">Узкое</button>
+            <button type="button" class="line-height-btn" data-lh-opt="1.65">Обычное</button>
+            <button type="button" class="line-height-btn" data-lh-opt="1.9">Широкое</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <button type="button" class="reader-btn" id="toggleBookDoneBtn" style="width: 100%; min-height: 52px;">
+            Отметить книгу прочитанной
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table of Contents & Bookmarks Sheet -->
+    <div class="reader-sheet-backdrop" id="readerTocSheet" hidden>
+      <div class="reader-sheet" role="dialog" aria-modal="true" aria-label="Оглавление и закладки">
+        <div class="sheet-header">
+          <h2 class="sheet-title">Оглавление</h2>
+          <button type="button" class="reader-btn" id="closeTocSheet">Закрыть</button>
+        </div>
+        <div id="readerBookmarksWrap" class="setting-group" hidden>
+          <span class="setting-label">Ваши закладки в этой книге</span>
+          <ul class="toc-list" id="readerBookmarksList"></ul>
+        </div>
+        <span class="setting-label">Главы книги</span>
+        <ul class="toc-list" id="readerTocList"></ul>
+      </div>
+    </div>
+
+    <!-- Footnote Popup Sheet -->
+    <div class="reader-sheet-backdrop" id="readerNoteSheet" hidden>
+      <div class="reader-sheet" role="dialog" aria-modal="true" aria-label="Примечание">
+        <div class="sheet-header">
+          <h2 class="sheet-title">Примечание</h2>
+          <button type="button" class="reader-btn" id="closeNoteSheet">Закрыть</button>
+        </div>
+        <p class="footnote-body" id="readerNoteBody"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
