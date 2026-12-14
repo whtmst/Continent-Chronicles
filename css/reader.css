@@ -171,6 +171,10 @@
   color: #FAF6EE;
 }
 
+.reader-btn.is-active svg path {
+  fill: currentColor;
+}
+
 .reader-btn svg {
   width: 20px;
   height: 20px;
@@ -641,6 +645,107 @@
   background-color: var(--reader-accent);
   color: #FAF6EE;
   font-weight: 700;
+}
+
+.bookmarks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.bookmarks-head .setting-label {
+  margin-bottom: 0;
+}
+
+.bookmarks-clear-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  background-color: transparent;
+  color: var(--reader-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  border: 1px solid var(--reader-border, rgba(0, 0, 0, 0.16));
+  border-radius: var(--radius);
+}
+
+.bookmarks-clear-btn:hover {
+  color: #B63A34;
+  border-color: #B63A34;
+}
+
+.bookmarks-hint {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: var(--reader-muted);
+}
+
+.bm-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  touch-action: pan-y;
+}
+
+.bm-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 18px;
+  background-color: #A8322D;
+  color: #FAF6EE;
+  font-size: 0.92rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.bm-row-fg {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  background-color: var(--reader-surface);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.bm-row-fg.is-dragging {
+  transition: none;
+}
+
+.bm-row-fg.is-removing {
+  transform: translate3d(-105%, 0, 0) !important;
+  transition: transform 0.16s ease-in;
+}
+
+.bm-jump-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.bm-del-btn {
+  flex: 0 0 48px;
+  min-width: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: var(--reader-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  font-weight: 700;
+  border-left: 1px solid var(--reader-border, rgba(0, 0, 0, 0.1));
+}
+
+.bm-del-btn:hover {
+  background-color: rgba(168, 50, 45, 0.14);
+  color: #A8322D;
 }
 
 .footnote-body {

@@ -30,9 +30,19 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
   const noteSheet = document.getElementById('readerNoteSheet');
   const noteBodyEl = document.getElementById('readerNoteBody');
   const tocListEl = document.getElementById('readerTocList');
+  const bookmarkBtn = document.getElementById('readerBookmarkBtn');
   const bookmarksWrap = document.getElementById('readerBookmarksWrap');
   const bookmarksListEl = document.getElementById('readerBookmarksList');
+  const clearBookmarksBtn = document.getElementById('clearBookBookmarksBtn');
   const toggleDoneBtn = document.getElementById('toggleBookDoneBtn');
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   let currentBook = null;
   let currentChapterIndex = 0;
@@ -75,6 +85,126 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
     const overall = totalCh > 0 ? Math.min(100, Math.round(((currentChapterIndex + ratio) / totalCh) * 100)) : 0;
     percentLabelEl.textContent = `${overall}%`;
     updateFooterNavButtons();
+    updateBookmarkButtonState();
+  }
+
+  function isBookmarkAtCurrentPosition(bm, ratio) {
+    if (!currentBook || bm.bookId !== currentBook.id) return false;
+    if (bm.chapterIndex !== currentChapterIndex) return false;
+    if (isPagedMode()) {
+      if (typeof bm.pageIndex === 'number' && bm.totalPages === totalPages) {
+        return bm.pageIndex === currentPageIndex;
+      }
+      const tol = Math.max(0.015, 0.5 / Math.max(1, totalPages));
+      return Math.abs((bm.scrollRatio || 0) - ratio) <= tol;
+    }
+    return Math.abs((bm.scrollRatio || 0) - ratio) <= 0.02;
+  }
+
+  function getMatchingCurrentBookmarks(state) {
+    if (!currentBook) return [];
+    const ratio = getCurrentRatio();
+    return state.bookmarks.filter((bm) => isBookmarkAtCurrentPosition(bm, ratio));
+  }
+
+  function updateBookmarkButtonState() {
+    if (!currentBook || !bookmarkBtn) return;
+    const active = getMatchingCurrentBookmarks(getState()).length > 0;
+    bookmarkBtn.classList.toggle('is-active', active);
+    bookmarkBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    bookmarkBtn.setAttribute('aria-label', active ? 'Убрать закладку' : 'Поставить закладку');
+  }
+
+  function deleteBookmarkById(bmId) {
+    const state = getState();
+    const before = state.bookmarks.length;
+    state.bookmarks = state.bookmarks.filter((b) => b.id !== bmId);
+    if (state.bookmarks.length === before) return;
+    saveAppState(state);
+    updateBookmarkButtonState();
+    if (!tocSheet.hidden) renderTocAndBookmarks();
+    onNotify('Закладка удалена.');
+  }
+
+  function attachBookmarkSwipe(rowFg, bmId) {
+    let startX = 0;
+    let startY = 0;
+    let startT = 0;
+    let lastDx = 0;
+    let dragging = false;
+    let moved = false;
+
+    rowFg.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('.bm-del-btn')) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startT = Date.now();
+        lastDx = 0;
+        dragging = false;
+        moved = false;
+      },
+      { passive: true }
+    );
+
+    rowFg.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('.bm-del-btn')) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!dragging) {
+          if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            dragging = true;
+            moved = true;
+            rowFg.classList.add('is-dragging');
+          } else if (Math.abs(dy) > 10) {
+            return;
+          }
+        }
+
+        if (dragging) {
+          e.preventDefault();
+          lastDx = Math.min(0, Math.max(-180, dx));
+          rowFg.style.transform = `translate3d(${Math.round(lastDx)}px, 0, 0)`;
+        }
+      },
+      { passive: false }
+    );
+
+    rowFg.addEventListener(
+      'touchend',
+      () => {
+        if (!dragging) return;
+        dragging = false;
+        rowFg.classList.remove('is-dragging');
+        const elapsed = Date.now() - startT;
+        const shouldDelete = lastDx < -72 || (elapsed < 260 && lastDx < -36);
+        if (shouldDelete) {
+          rowFg.classList.add('is-removing');
+          setTimeout(() => deleteBookmarkById(bmId), 150);
+        } else {
+          rowFg.style.transform = 'translate3d(0, 0, 0)';
+        }
+      },
+      { passive: true }
+    );
+
+    rowFg.addEventListener(
+      'click',
+      (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+        }
+      },
+      true
+    );
   }
 
   function saveCurrentPosition() {
@@ -278,16 +408,22 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
 
     if (bookBookmarks.length > 0) {
       bookmarksWrap.hidden = false;
+      if (clearBookmarksBtn) clearBookmarksBtn.hidden = bookBookmarks.length < 2;
       bookmarksListEl.innerHTML = bookBookmarks
         .map(
           (bm) => `
-          <li>
-            <button type="button" class="toc-item-btn" data-jump-bm="${bm.id}">
-              ${bm.label}
-            </button>
+          <li class="bm-row" data-bm-row="${escapeHtml(bm.id)}">
+            <div class="bm-swipe-bg" aria-hidden="true">Удалить</div>
+            <div class="bm-row-fg">
+              <button type="button" class="toc-item-btn bm-jump-btn" data-jump-bm="${escapeHtml(bm.id)}">
+                ${escapeHtml(bm.label)}
+              </button>
+              <button type="button" class="bm-del-btn" data-del-bm="${escapeHtml(bm.id)}" aria-label="Удалить закладку" title="Удалить закладку">×</button>
+            </div>
           </li>`
         )
         .join('');
+
       bookmarksListEl.querySelectorAll('[data-jump-bm]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const bm = bookBookmarks.find((x) => x.id === btn.dataset.jumpBm);
@@ -297,8 +433,21 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
           }
         });
       });
+
+      bookmarksListEl.querySelectorAll('[data-del-bm]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteBookmarkById(btn.dataset.delBm);
+        });
+      });
+
+      bookmarksListEl.querySelectorAll('.bm-row').forEach((row) => {
+        const fg = row.querySelector('.bm-row-fg');
+        if (fg) attachBookmarkSwipe(fg, row.dataset.bmRow);
+      });
     } else {
       bookmarksWrap.hidden = true;
+      if (clearBookmarksBtn) clearBookmarksBtn.hidden = true;
     }
 
     tocListEl.innerHTML = currentBook.chapters
@@ -306,7 +455,7 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
         (ch, idx) => `
         <li>
           <button type="button" class="toc-item-btn ${idx === currentChapterIndex ? 'is-active' : ''}" data-ch-idx="${idx}">
-            ${idx + 1}. ${ch.title}
+            ${idx + 1}. ${escapeHtml(ch.title)}
           </button>
         </li>`
       )
@@ -323,7 +472,7 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
   async function openBook(bookId) {
     const book = await getStoredBook(bookId);
     if (!book || !book.chapters || book.chapters.length === 0) {
-      onNotify('Книга ещё не загружена. Выберите файл FB2 в разделе «Библиотека».');
+      onNotify('Книга ещё не загружена. Выберите файл FB2 в разделе «Настройки».');
       return false;
     }
     currentBook = book;
@@ -501,25 +650,50 @@ export function createReaderController({ getState, onStateChanged, onNotify }) {
     noteSheet.hidden = false;
   });
 
-  // Bookmark button
-  document.getElementById('readerBookmarkBtn').addEventListener('click', () => {
+  // Bookmark toggle button (adds or removes bookmark on current page, prevents duplicates)
+  bookmarkBtn.addEventListener('click', () => {
     if (!currentBook) return;
     const state = getState();
+    const existing = getMatchingCurrentBookmarks(state);
+    if (existing.length > 0) {
+      const idsToRemove = new Set(existing.map((b) => b.id));
+      state.bookmarks = state.bookmarks.filter((b) => !idsToRemove.has(b.id));
+      saveAppState(state);
+      updateBookmarkButtonState();
+      if (!tocSheet.hidden) renderTocAndBookmarks();
+      onNotify('Закладка снята.');
+      return;
+    }
+
     const ratio = getCurrentRatio();
     const chTitle = currentBook.chapters[currentChapterIndex]?.title || `Глава ${currentChapterIndex + 1}`;
     const posLabel = isPagedMode()
       ? `стр. ${currentPageIndex + 1}/${totalPages}`
       : `${Math.round(ratio * 100)}%`;
     state.bookmarks.unshift({
-      id: `bm_${Date.now()}`,
+      id: `bm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       bookId: currentBook.id,
       chapterIndex: currentChapterIndex,
+      pageIndex: isPagedMode() ? currentPageIndex : null,
+      totalPages: isPagedMode() ? totalPages : null,
       scrollRatio: Number(ratio.toFixed(4)),
       label: `${chTitle} (${posLabel})`,
       createdAt: Date.now(),
     });
     saveAppState(state);
-    onNotify('Закладка сохранена в оглавлении книги.');
+    updateBookmarkButtonState();
+    if (!tocSheet.hidden) renderTocAndBookmarks();
+    onNotify('Закладка сохранена в оглавлении.');
+  });
+
+  clearBookmarksBtn?.addEventListener('click', () => {
+    if (!currentBook) return;
+    const state = getState();
+    state.bookmarks = state.bookmarks.filter((b) => b.bookId !== currentBook.id);
+    saveAppState(state);
+    updateBookmarkButtonState();
+    renderTocAndBookmarks();
+    onNotify('Все закладки в этой книге удалены.');
   });
 
   // Chapter & footer page navigation

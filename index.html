@@ -415,7 +415,11 @@
           <button type="button" class="reader-btn" id="closeTocSheet">Закрыть</button>
         </div>
         <div id="readerBookmarksWrap" class="setting-group" hidden>
-          <span class="setting-label">Ваши закладки в этой книге</span>
+          <div class="bookmarks-head">
+            <span class="setting-label">Ваши закладки в этой книге</span>
+            <button type="button" class="bookmarks-clear-btn" id="clearBookBookmarksBtn" hidden>Очистить все</button>
+          </div>
+          <p class="bookmarks-hint">Свайпните закладку влево или нажмите ×, чтобы удалить</p>
           <ul class="toc-list" id="readerBookmarksList"></ul>
         </div>
         <span class="setting-label">Главы книги</span>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'continent-chronicles-v4';
+const CACHE_NAME = 'continent-chronicles-v5';
 
 const CORE_SHELL = [
   './',
