@@ -292,7 +292,7 @@
   </div>
 
   <!-- Full-Screen E-Ink Book Reader -->
-  <div class="reader-overlay" id="readerOverlay" data-theme="eink" data-font="literata" hidden role="region" aria-label="Читалка">
+  <div class="reader-overlay" id="readerOverlay" data-theme="eink" data-font="literata" data-mode="paged" hidden role="region" aria-label="Читалка">
     <div class="reader-bar">
       <div class="reader-bar-group">
         <button type="button" class="reader-btn" id="readerCloseBtn" aria-label="Вернуться в путеводитель">
@@ -323,19 +323,25 @@
     </div>
 
     <div class="reader-scroll" id="readerScroll">
-      <article class="reader-page" id="readerPage">
-        <h1 class="reader-chapter-heading" id="readerChapterHeading"></h1>
-        <div class="reader-content" id="readerContent"></div>
-        <nav class="reader-chapter-nav" aria-label="Переход между главами">
-          <button type="button" class="reader-btn" id="prevChapterBtn">Предыдущая глава</button>
-          <button type="button" class="reader-btn" id="nextChapterBtn">Следующая глава</button>
-        </nav>
-      </article>
+      <div class="reader-page-stage" id="readerPageStage">
+        <article class="reader-page" id="readerPage">
+          <h1 class="reader-chapter-heading" id="readerChapterHeading"></h1>
+          <div class="reader-content" id="readerContent"></div>
+          <nav class="reader-chapter-nav" aria-label="Переход между главами">
+            <button type="button" class="reader-btn" id="prevChapterBtn">Предыдущая глава</button>
+            <button type="button" class="reader-btn" id="nextChapterBtn">Следующая глава</button>
+          </nav>
+        </article>
+      </div>
     </div>
 
     <div class="reader-footer-strip">
-      <span id="readerProgressLabel">Глава 1 из 1</span>
-      <span id="readerPercentLabel">0%</span>
+      <button type="button" class="reader-strip-nav" id="readerFooterPrevBtn" aria-label="Предыдущая страница">‹</button>
+      <div class="reader-strip-meta">
+        <span id="readerProgressLabel">Глава 1 из 1</span>
+        <span id="readerPercentLabel">0%</span>
+      </div>
+      <button type="button" class="reader-strip-nav" id="readerFooterNextBtn" aria-label="Следующая страница">›</button>
     </div>
 
     <!-- Reader Appearance Sheet -->
@@ -382,6 +388,14 @@
             <button type="button" class="line-height-btn" data-lh-opt="1.45">Узкое</button>
             <button type="button" class="line-height-btn" data-lh-opt="1.65">Обычное</button>
             <button type="button" class="line-height-btn" data-lh-opt="1.9">Широкое</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">Способ листания</span>
+          <div class="mode-row">
+            <button type="button" class="line-height-btn" data-mode-opt="paged">Страницы (свайп)</button>
+            <button type="button" class="line-height-btn" data-mode-opt="scroll">Свиток (вниз)</button>
           </div>
         </div>
 

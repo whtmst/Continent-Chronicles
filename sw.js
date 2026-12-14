@@ -1,4 +1,4 @@
-const CACHE_NAME = 'continent-chronicles-v2';
+const CACHE_NAME = 'continent-chronicles-v3';
 
 const CORE_SHELL = [
   './',
@@ -15,7 +15,9 @@ const CORE_SHELL = [
   './js/storage.js',
   './data/guide.json',
   './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png'
+  './assets/icons/icon-512.png',
+  './assets/art/eink-paper-grain.webp',
+  './assets/art/sepia-paper-grain.webp'
 ];
 
 const OPTIONAL_ASSETS = [

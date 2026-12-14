@@ -12,6 +12,7 @@ export const DEFAULT_PREFS = {
   fontFamily: 'literata', // 'literata' | 'pt-serif' | 'merriweather' | 'lora' | 'pt-sans'
   fontSize: 20,           // 16..30 px
   lineHeight: 1.65,       // 1.4..2.0
+  readingMode: 'paged',   // 'paged' | 'scroll'
 };
 
 export function createDefaultState() {
@@ -50,12 +51,14 @@ function mergeValidState(data) {
   const p = data.prefs || {};
   const validThemes = new Set(['eink', 'light', 'sepia', 'night']);
   const validFonts = new Set(['literata', 'pt-serif', 'merriweather', 'lora', 'pt-sans']);
+  const validModes = new Set(['paged', 'scroll']);
 
   base.prefs = {
     theme: validThemes.has(p.theme) ? p.theme : DEFAULT_PREFS.theme,
     fontFamily: validFonts.has(p.fontFamily) ? p.fontFamily : DEFAULT_PREFS.fontFamily,
     fontSize: typeof p.fontSize === 'number' ? Math.min(30, Math.max(15, Math.round(p.fontSize))) : DEFAULT_PREFS.fontSize,
     lineHeight: typeof p.lineHeight === 'number' ? Math.min(2.0, Math.max(1.35, Number(p.lineHeight.toFixed(2)))) : DEFAULT_PREFS.lineHeight,
+    readingMode: validModes.has(p.readingMode) ? p.readingMode : DEFAULT_PREFS.readingMode,
   };
   base.spoilerLevel =
     typeof data.spoilerLevel === 'number'
