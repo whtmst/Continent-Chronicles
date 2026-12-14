@@ -816,10 +816,12 @@
   left: 0;
   right: 0;
   bottom: 0;
+  width: 100%;
   z-index: 45;
   background-color: #161411;
   border-top: 1px solid #2C2720;
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateZ(0);
 }
 
 .mobile-nav-grid {
@@ -1077,7 +1079,7 @@
   }
 
   .hero {
-    min-height: 74vh;
+    min-height: 64svh;
   }
 
   .hero-actions .btn {
@@ -1085,19 +1087,39 @@
   }
 
   .header-inner {
-    gap: 10px;
-    min-height: 62px;
+    gap: 8px;
+    min-height: 58px;
   }
 
   .brand-mark {
-    font-size: 1.24rem;
-    gap: 8px;
+    min-width: 0;
+    font-size: clamp(1.04rem, 4.7vw, 1.24rem);
+    gap: 7px;
+    overflow: hidden;
+  }
+
+  .brand-mark span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-mark svg {
+    width: 22px;
+    height: 22px;
   }
 
   .site-header .btn {
-    padding: 10px 14px;
-    font-size: 0.92rem;
-    min-height: 44px;
+    flex-shrink: 0;
+    padding: 8px 11px;
+    gap: 6px;
+    font-size: 0.86rem;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+
+  .site-header .btn svg {
+    width: 17px;
+    height: 17px;
   }
 
   .books-toolbar {
@@ -1110,6 +1132,39 @@
 
   .books-toolbar .btn {
     flex: 1 1 100%;
+  }
+}
+
+
+@media (max-width: 390px) {
+  .container {
+    padding-inline: 14px;
+  }
+
+  .site-header .btn svg {
+    display: none;
+  }
+
+  .mobile-nav-btn {
+    min-height: 58px;
+    font-size: 0.74rem;
+    padding: 5px 2px;
+  }
+
+  .spoiler-controls {
+    grid-template-columns: 46px minmax(0, 1fr) 46px;
+    gap: 8px;
+  }
+
+  .spoiler-step-btn {
+    min-width: 46px;
+    min-height: 48px;
+  }
+
+  .spoiler-select {
+    min-height: 48px;
+    padding: 8px 10px;
+    font-size: 0.94rem;
   }
 }
 

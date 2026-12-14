@@ -1,6 +1,6 @@
-const CACHE_NAME = 'continent-chronicles-v1';
+const CACHE_NAME = 'continent-chronicles-v2';
 
-const APP_SHELL = [
+const CORE_SHELL = [
   './',
   './index.html',
   './manifest.json',
@@ -14,14 +14,17 @@ const APP_SHELL = [
   './js/zip-reader.js',
   './js/storage.js',
   './data/guide.json',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png'
+];
+
+const OPTIONAL_ASSETS = [
   './assets/art/hero-continent.webp',
   './assets/art/medallion-chronicle.webp',
   './assets/art/art-characters.webp',
   './assets/art/art-bestiary.webp',
   './assets/art/art-map-realms.webp',
   './assets/art/art-glossary-alchemy.webp',
-  './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
   './fonts/cormorant-garamond-cyrillic-600.woff2',
   './fonts/cormorant-garamond-cyrillic-700.woff2',
   './fonts/literata-cyrillic-400.woff2',
@@ -41,7 +44,10 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_SHELL);
+      await Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(url)));
+    }).then(() => self.skipWaiting())
   );
 });
 
